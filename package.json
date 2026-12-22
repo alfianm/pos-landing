@@ -1,0 +1,12 @@
+{
+  "name": "pos-landing",
+  "private": true,
+  "description": "Landing page statis POS Restoran untuk calon pembeli.",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node scripts/bangun.mjs",
+    "pratinjau": "node scripts/bangun.mjs && node scripts/pratinjau.mjs",
+    "gambar": "node scripts/buat-gambar.mjs",
+    "tangkapan": "node scripts/ambil-tangkapan-layar.mjs tangkapan"
+  }
+}

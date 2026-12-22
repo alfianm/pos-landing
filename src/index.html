@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aplikasi Kasir Restoran dengan Pesan QR Meja | POS Restoran</title>
+<meta name="description" content="Aplikasi kasir (POS) web untuk kafe dan restoran: tamu pesan dari QR meja, tiket langsung tercetak di dapur, kasir dan laporan pajak di satu aplikasi.">
+<meta name="robots" content="{{ROBOTS}}">
+<link rel="canonical" href="{{SITUS_URL}}/">
+<meta name="theme-color" content="#e9ecee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121619" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:site_name" content="POS Restoran">
+<meta property="og:title" content="Dari meja ke dapur, tanpa diketik ulang">
+<meta property="og:description" content="Tamu pesan dari HP, tiket langsung muncul di dapur, kasir tinggal menagih. Aplikasi kasir web untuk kafe dan restoran satu outlet.">
+<meta property="og:url" content="{{SITUS_URL}}/">
+<meta property="og:image" content="{{SITUS_URL}}/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Judul Dari meja ke dapur, tanpa diketik ulang, di samping layar dapur POS Restoran.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dari meja ke dapur, tanpa diketik ulang">
+<meta name="twitter:description" content="Aplikasi kasir web untuk kafe dan restoran: pesan dari QR meja, tiket dapur, kasir, dan laporan.">
+<meta name="twitter:image" content="{{SITUS_URL}}/assets/og-image.jpg">
+
+<link rel="preload" href="assets/dapur.webp" as="image" type="image/webp" imagesrcset="assets/dapur-800.webp 800w, assets/dapur.webp 1600w" imagesizes="(max-width: 640px) calc(100vw - 32px), (max-width: 1240px) 74vw, 900px" fetchpriority="high">
+<link rel="preload" href="assets/big-shoulders-display-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/overpass-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/*
+ * Token diambil dari aplikasi (resources/css/app.css):
+ * stainless meja kasir sebagai dasar, tinta struk untuk teks & tombol utama,
+ * papan menu kapur dari halaman tamu untuk blok gelap, mustar halaman tamu sebagai satu-satunya aksen.
+ */
+@font-face { font-family: 'Overpass'; src: url('assets/overpass-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Overpass'; src: url('assets/overpass-latin-wght-italic.woff2') format('woff2'); font-weight: 100 900; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Big Shoulders Display'; src: url('assets/big-shoulders-display-latin-800-normal.woff2') format('woff2'); font-weight: 800; font-display: swap; }
+
+:root {
+  --warna-dasar: #e9ecee;
+  --warna-panel: #fbfcfc;
+  --warna-teks: #161b1f;
+  --warna-teks-redup: #56616b;
+  --warna-garis: #c9d0d5;
+  --warna-nomor: #6e7a83;
+  --warna-utama: #161b1f;
+  --warna-di-utama: #fbfcfc;
+  --warna-papan: #1e2722;
+  --warna-papan-panel: #27322c;
+  --warna-kapur: #f1eee4;
+  --warna-kapur-redup: #b9c2ba;
+  --warna-aksen: #e8b53a;
+  --warna-di-aksen: #1e2722;
+  --warna-siap: #17694a;
+  --warna-siap-bg: #ddf2e8;
+  --warna-tunggu: #6b4a22;
+  --warna-tunggu-bg: #f3e7d3;
+
+  --font-isi: 'Overpass', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --font-papan: 'Big Shoulders Display', 'Overpass', sans-serif;
+
+  --t-13: .8125rem; --t-16: 1rem; --t-20: 1.25rem; --t-25: 1.5625rem; --t-31: 1.9375rem; --t-39: 2.4375rem; --t-49: 3.0625rem;
+  --lebar: 1240px;
+  --tepi: clamp(16px, 4vw, 48px);
+  --radius-kecil: 10px;
+  --radius: 14px;
+  --radius-bingkai: 22px;
+  --keluar-lambat: cubic-bezier(.16, 1, .3, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --warna-dasar: #121619;
+    --warna-panel: #1b2024;
+    --warna-teks: #e8ecee;
+    --warna-teks-redup: #9aa5ae;
+    --warna-garis: #2e363c;
+    --warna-nomor: #7d8890;
+    --warna-utama: #e8ecee;
+    --warna-di-utama: #121619;
+    --warna-siap: #7adbb0;
+    --warna-siap-bg: #10301f;
+    --warna-tunggu: #f1dcbc;
+    --warna-tunggu-bg: #3a2e1e;
+    color-scheme: dark;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--warna-dasar);
+  color: var(--warna-teks);
+  font-family: var(--font-isi);
+  font-size: var(--t-16);
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+img, video { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--warna-aksen); outline-offset: 3px; border-radius: 4px; }
+.papan :focus-visible { outline-color: var(--warna-kapur); }
+
+section[id] { scroll-margin-top: 84px; }
+.wadah { max-width: var(--lebar); margin-inline: auto; padding-inline: var(--tepi); }
+.judul-papan {
+  font-family: var(--font-papan);
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: .9;
+  letter-spacing: .005em;
+  margin: 0;
+}
+.lewati { position: absolute; left: -9999px; }
+.lewati:focus { left: 16px; top: 16px; z-index: 50; background: var(--warna-panel); padding: 10px 16px; }
+
+/* Tombol */
+.tombol {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 52px; padding: 0 26px;
+  border-radius: var(--radius-kecil);
+  background: var(--warna-utama); color: var(--warna-di-utama);
+  font: 700 var(--t-16)/1 var(--font-isi);
+  text-decoration: none; border: 2px solid var(--warna-utama);
+  transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+}
+.tombol:hover { background: transparent; color: var(--warna-utama); }
+.tombol[aria-disabled="true"] { opacity: .55; pointer-events: none; }
+.tautan { font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; text-decoration-color: var(--warna-garis); transition: text-decoration-color .2s ease; }
+.tautan:hover { text-decoration-color: currentColor; }
+
+/* Kepala halaman */
+.kepala {
+  position: sticky; top: 0; z-index: 20;
+  background: color-mix(in srgb, var(--warna-dasar) 92%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid transparent;
+  transition: border-color .2s ease;
+}
+.kepala.menempel { border-bottom-color: var(--warna-garis); }
+.kepala .wadah { display: flex; align-items: center; gap: 28px; min-height: 68px; }
+.merek { font-family: var(--font-papan); font-weight: 800; font-size: var(--t-25); text-transform: uppercase; text-decoration: none; letter-spacing: .01em; }
+.kepala nav ul { display: flex; gap: 22px; list-style: none; margin: 0; padding: 0; }
+.kepala nav a { text-decoration: none; font-weight: 600; color: var(--warna-teks-redup); transition: color .2s ease; }
+.kepala nav a:hover { color: var(--warna-teks); }
+.kepala .tombol { margin-left: auto; min-height: 44px; padding: 0 18px; }
+@media (max-width: 820px) { .kepala nav { display: none; } }
+
+/* Hero */
+.hero { padding-top: clamp(32px, 6vw, 72px); padding-bottom: clamp(40px, 6vw, 80px); overflow: hidden; }
+.hero h1 { font-size: clamp(3.4rem, 10.5vw, 9.6rem); max-width: 11.5ch; }
+.hero-bawah { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 20px 48px; margin-top: 28px; }
+.hero-bawah p { margin: 0; font-size: var(--t-20); line-height: 1.45; max-width: 36ch; color: var(--warna-teks-redup); }
+.hero-bawah p strong { color: var(--warna-teks); font-weight: 700; }
+.hero-aksi { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; }
+
+.panggung { position: relative; margin-top: clamp(36px, 5vw, 64px); padding-left: 21%; padding-bottom: 6%; }
+.bingkai-tablet { background: #0b0e10; padding: clamp(6px, 1vw, 14px); border-radius: var(--radius-bingkai); box-shadow: 0 30px 60px rgb(22 27 31 / .22); position: relative; }
+.bingkai-tablet img { border-radius: calc(var(--radius-bingkai) - 8px); width: 100%; }
+.bingkai-hp { background: #0b0e10; padding: clamp(4px, .7vw, 9px); border-radius: clamp(20px, 3vw, 38px); box-shadow: 0 30px 60px rgb(22 27 31 / .3); }
+.bingkai-hp img { border-radius: clamp(16px, 2.4vw, 30px); width: 100%; }
+.panggung .bingkai-hp { position: absolute; left: 0; bottom: 0; width: 25%; z-index: 2; }
+.sorot-tiket {
+  position: absolute; left: 25.4%; top: 60.8%; width: 22.7%; height: 36.6%;
+  border: 3px solid var(--warna-aksen); border-radius: 12px; opacity: 0;
+  transition: opacity .4s ease;
+}
+.jalur { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; overflow: visible; }
+.jalur path { fill: none; stroke: var(--warna-aksen); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 2 9; }
+.chip {
+  position: absolute; left: 0; top: 0; z-index: 4;
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 14px; border-radius: 999px;
+  background: var(--warna-aksen); color: var(--warna-di-aksen);
+  font: 800 clamp(.75rem, 1.2vw, .95rem)/1 var(--font-isi);
+  white-space: nowrap; box-shadow: 0 8px 20px rgb(0 0 0 / .25);
+  transform: translate(-50%, -50%); opacity: 0;
+  will-change: transform;
+}
+/* Titik pemisah digambar dengan CSS: glyph tengah Overpass berjarak timpang. */
+.titik { display: inline-block; width: .3em; height: .3em; border-radius: 50%; background: currentColor; }
+.catatan-media { margin: 14px 0 0; font-size: var(--t-13); color: var(--warna-teks-redup); }
+.panggung + .catatan-media { text-align: right; }
+@media (max-width: 640px) {
+  .panggung { padding-left: 0; padding-bottom: 50%; }
+  .panggung .bingkai-hp { width: 30%; left: 2%; }
+}
+
+/* Blok papan gelap */
+.papan { background: var(--warna-papan); color: var(--warna-kapur); }
+.papan .redup { color: var(--warna-kapur-redup); }
+
+.masalah { padding-block: clamp(64px, 10vw, 140px); }
+.masalah ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .12em; font-size: clamp(2.6rem, 7.4vw, 6.6rem); }
+.masalah li { position: relative; width: fit-content; }
+.masalah li::after {
+  content: ''; position: absolute; left: -.08em; right: -.08em; top: 48%; height: .1em;
+  background: var(--warna-aksen); border-radius: .05em;
+  transform: scaleX(0); transform-origin: left center;
+}
+.masalah li.dicoret::after { transform: scaleX(1); }
+.masalah p { margin: clamp(32px, 4vw, 52px) 0 0; font-size: var(--t-25); line-height: 1.35; max-width: 34ch; }
+
+/* Empat layar */
+.layar { padding-block: clamp(72px, 10vw, 140px); }
+.layar-kepala { display: grid; gap: 18px; margin-bottom: clamp(48px, 7vw, 96px); }
+.layar-kepala h2 { font-size: clamp(2.8rem, 7vw, 6rem); }
+.layar-kepala p { margin: 0; font-size: var(--t-20); max-width: 46ch; color: var(--warna-teks-redup); }
+
+.peran { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 72px); align-items: center; padding-block: clamp(40px, 6vw, 72px); border-top: 2px dashed var(--warna-garis); }
+.peran:nth-of-type(even) { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+.peran:nth-of-type(even) .peran-teks { order: 2; }
+.nomor { display: block; font-family: var(--font-papan); font-weight: 800; font-size: clamp(5rem, 13vw, 11rem); line-height: .8; color: var(--warna-nomor); }
+.peran h3 { font-size: clamp(2.4rem, 5.5vw, 4.4rem); margin-top: 10px; }
+.peran-teks > p { font-size: var(--t-20); line-height: 1.5; max-width: 40ch; margin: 18px 0 0; }
+.target { display: grid; gap: 2px; margin-top: 26px; padding: 16px 18px; background: var(--warna-panel); border-radius: var(--radius); border: 1px solid var(--warna-garis); max-width: 40ch; }
+.target b { font-size: var(--t-31); line-height: 1.1; }
+.target small { font-size: var(--t-13); color: var(--warna-teks-redup); }
+.media-ganda { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(12px, 2vw, 24px); max-width: 560px; justify-self: center; width: 100%; }
+.media-ganda .bingkai-hp:last-child { margin-top: 18%; }
+.media-tumpuk { position: relative; padding-bottom: 18%; }
+.media-tumpuk .bingkai-tablet + .bingkai-tablet { position: absolute; width: 56%; right: -2%; bottom: 0; }
+@media (max-width: 860px) {
+  .peran, .peran:nth-of-type(even) { grid-template-columns: 1fr; }
+  .peran:nth-of-type(even) .peran-teks { order: 0; }
+}
+
+/* Video */
+.video { padding-block: clamp(64px, 9vw, 120px); }
+.video .wadah { display: grid; gap: clamp(24px, 4vw, 40px); }
+.video h2 { font-size: clamp(2.6rem, 6.4vw, 5.6rem); }
+.video video:focus-visible, .video video:focus-within { outline: 3px solid var(--warna-kapur); outline-offset: 6px; }
+.video video { width: 100%; aspect-ratio: 16 / 9; border-radius: var(--radius-bingkai); background: #0b0e10; }
+.video p { margin: 0; max-width: 60ch; }
+
+/* Fitur */
+.fitur { padding-block: clamp(72px, 10vw, 130px); }
+.fitur h2 { font-size: clamp(2.6rem, 6.4vw, 5.6rem); }
+.fitur > .wadah > p { font-size: var(--t-20); color: var(--warna-teks-redup); max-width: 50ch; margin: 18px 0 clamp(32px, 5vw, 56px); }
+.tabel-gulir { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--warna-garis); background: var(--warna-panel); }
+table { border-collapse: collapse; width: 100%; min-width: 640px; }
+caption { text-align: left; padding: 16px 20px; font-weight: 700; border-bottom: 1px solid var(--warna-garis); }
+th, td { text-align: left; padding: 14px 20px; border-bottom: 1px solid var(--warna-garis); vertical-align: top; }
+thead th { font-size: var(--t-13); color: var(--warna-teks-redup); font-weight: 700; }
+tbody th { font-family: var(--font-papan); font-size: var(--t-25); line-height: 1; width: 4.5rem; }
+tbody tr:last-child > * { border-bottom: 0; }
+tbody tr { transition: background-color .2s ease; }
+tbody tr:hover { background: color-mix(in srgb, var(--warna-dasar) 60%, transparent); }
+td:first-of-type { font-weight: 700; white-space: nowrap; }
+td.ket { color: var(--warna-teks-redup); }
+.badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: var(--t-13); font-weight: 700; white-space: nowrap; }
+.badge.siap { background: var(--warna-siap-bg); color: var(--warna-siap); }
+.badge.menyusul { background: var(--warna-tunggu-bg); color: var(--warna-tunggu); }
+
+.belum { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 24px 48px; margin-top: clamp(48px, 7vw, 88px); }
+.belum h3 { font-size: clamp(2rem, 4vw, 3.2rem); }
+.belum ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; }
+.belum li { padding: 12px 0; border-bottom: 1px solid var(--warna-garis); }
+@media (max-width: 760px) { .belum, .belum ul { grid-template-columns: 1fr; } }
+
+/* Kebutuhan */
+.kebutuhan { padding-block: clamp(64px, 9vw, 120px); background: var(--warna-panel); border-block: 1px solid var(--warna-garis); }
+.kebutuhan h2 { font-size: clamp(2.6rem, 6.4vw, 5.6rem); margin-bottom: clamp(32px, 5vw, 56px); }
+.kebutuhan dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0 32px; }
+.kebutuhan dl > div { padding: 22px 0; border-top: 2px solid var(--warna-teks); }
+.kebutuhan dt { font-weight: 800; font-size: var(--t-20); }
+.kebutuhan dd { margin: 6px 0 0; color: var(--warna-teks-redup); }
+.batas { margin: 40px 0 0; font-size: var(--t-16); color: var(--warna-teks-redup); max-width: 70ch; }
+
+/* Tanya jawab */
+.tanya { padding-block: clamp(64px, 9vw, 120px); }
+.tanya .wadah { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px clamp(32px, 6vw, 88px); align-items: start; }
+.tanya h2 { font-size: clamp(2.6rem, 6.4vw, 5.6rem); position: sticky; top: 96px; }
+.daftar-tanya { border-top: 2px solid var(--warna-teks); }
+.tanya-butir { border-bottom: 1px solid var(--warna-garis); }
+.tanya-butir summary {
+  list-style: none; cursor: pointer;
+  display: flex; justify-content: space-between; align-items: center; gap: 20px;
+  padding: 22px 0; font-size: var(--t-20); font-weight: 700; line-height: 1.3;
+}
+.tanya-butir summary::-webkit-details-marker { display: none; }
+.tanya-butir summary::after {
+  content: ''; flex: none; width: 14px; height: 14px;
+  border-right: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor;
+  transform: translateY(-3px) rotate(45deg); transition: transform .2s ease;
+}
+.tanya-butir[open] summary::after { transform: translateY(3px) rotate(-135deg); }
+.tanya-butir summary { transition: color .2s ease; }
+.tanya-butir summary:hover { color: var(--warna-teks-redup); }
+.tanya-butir p { margin: 0 0 24px; max-width: 62ch; color: var(--warna-teks-redup); }
+@media (max-width: 860px) {
+  .tanya .wadah { grid-template-columns: 1fr; }
+  .tanya h2 { position: static; }
+}
+
+/* Demo */
+.demo { padding-block: clamp(80px, 12vw, 160px); }
+.demo h2 { font-size: clamp(3.2rem, 9vw, 8.4rem); max-width: 12ch; }
+.demo p { font-size: var(--t-20); max-width: 44ch; margin: 28px 0 32px; }
+.demo .tombol { background: var(--warna-aksen); color: var(--warna-di-aksen); border-color: var(--warna-aksen); min-height: 60px; font-size: var(--t-20); }
+.demo .tombol:hover { background: transparent; color: var(--warna-aksen); }
+.demo .isian-kosong { margin-top: 14px; font-size: var(--t-13); }
+
+.kaki { background: var(--warna-papan); color: var(--warna-kapur-redup); border-top: 2px dashed rgb(185 194 186 / .3); }
+.kaki .wadah { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-block: 28px; font-size: var(--t-13); }
+
+/* Gerak: hanya bila pengguna tidak meminta gerak dikurangi */
+@media (prefers-reduced-motion: no-preference) {
+  .masalah li::after { transition: transform .6s var(--keluar-lambat); }
+  .js .muncul > * { opacity: 0; transform: translateY(10px); transition: opacity .4s ease, transform .45s var(--keluar-lambat); }
+  .js .muncul.tampak > * { opacity: 1; transform: none; }
+}
+</style>
+{{JSON_LD}}
+</head>
+<body>
+<a class="lewati" href="#isi">Langsung ke isi</a>
+
+<header class="kepala" id="kepala">
+  <div class="wadah">
+    <a class="merek" href="#isi">POS Restoran</a>
+    <nav aria-label="Navigasi utama">
+      <ul>
+        <li><a href="#layar">Empat layar</a></li>
+        <li><a href="#video">Video</a></li>
+        <li><a href="#fitur">Fitur</a></li>
+        <li><a href="#kebutuhan">Perangkat</a></li>
+        <li><a href="#tanya">Tanya jawab</a></li>
+      </ul>
+    </nav>
+    <a class="tombol" href="#demo">Jadwalkan demo</a>
+  </div>
+</header>
+
+<main id="isi">
+  <section class="hero" aria-labelledby="judul-hero">
+    <div class="wadah">
+      <h1 class="judul-papan" id="judul-hero">Dari meja ke dapur, tanpa diketik ulang.</h1>
+      <div class="hero-bawah">
+        <p><strong>Tamu pesan dari HP, tiket langsung muncul di dapur, kasir tinggal menagih.</strong> Aplikasi kasir restoran berbasis web, untuk kafe dan rumah makan satu outlet.</p>
+        <div class="hero-aksi">
+          <a class="tombol" href="#demo">Jadwalkan demo</a>
+          <a class="tautan" href="#video">Tonton alurnya, 35 detik</a>
+        </div>
+      </div>
+
+      <div class="panggung" id="panggung">
+        <div class="bingkai-tablet" id="layar-dapur">
+          <img src="assets/dapur.webp" srcset="assets/dapur-800.webp 800w, assets/dapur.webp 1600w" sizes="(max-width: 640px) calc(100vw - 32px), (max-width: 1240px) 74vw, 900px" width="1600" height="1000" fetchpriority="high" alt="Layar dapur: lima tiket antrean. Tiket meja Q1 nomor DI-004 berisi Teh Tarik dan Kopi Tubruk, umur tiket 8 detik.">
+          <span class="sorot-tiket" id="sorot-tiket" aria-hidden="true"></span>
+        </div>
+        <div class="bingkai-hp" id="layar-hp">
+          <img src="assets/tamu-status.webp" srcset="assets/tamu-status-360.webp 360w, assets/tamu-status.webp 720w" sizes="(max-width: 640px) 30vw, (max-width: 1240px) 24vw, 290px" width="720" height="1466" alt="HP tamu di meja Q1 setelah mengirim pesanan DI-004: status Diterima dapur, tagihan berjalan Rp 36.630.">
+        </div>
+        <svg class="jalur" id="jalur" aria-hidden="true"><path id="jalur-garis" d=""/></svg>
+        <span class="chip" id="chip" aria-hidden="true">DI-004<i class="titik"></i>Meja Q1</span>
+      </div>
+      <p class="catatan-media">Tangkapan layar aplikasi dengan data contoh.</p>
+    </div>
+  </section>
+
+  <section class="papan masalah" aria-labelledby="judul-masalah">
+    <div class="wadah">
+      <h2 class="lewati" id="judul-masalah">Masalah yang diselesaikan</h2>
+      <ol class="judul-papan" id="daftar-masalah">
+        <li>Order ditulis di kertas.</li>
+        <li>Diketik ulang di kasir.</li>
+        <li>Hilang saat ramai.</li>
+      </ol>
+      <p class="redup">Setiap order di sini punya nomor, status, dan jejak waktu, dari ketukan pertama tamu sampai struk tercetak.</p>
+    </div>
+  </section>
+
+  <section class="layar" id="layar" aria-labelledby="judul-layar">
+    <div class="wadah">
+      <div class="layar-kepala">
+        <h2 class="judul-papan" id="judul-layar">Satu order, empat layar.</h2>
+        <p>Tamu, dapur, kasir, dan pemilik melihat order yang sama, berubah di semua layar tanpa memuat ulang.</p>
+      </div>
+
+      <article class="peran" aria-labelledby="peran-tamu">
+        <div class="peran-teks">
+          <span class="nomor" aria-hidden="true">01</span>
+          <h3 class="judul-papan" id="peran-tamu">Tamu</h3>
+          <p>Scan QR di meja, pilih menu, kirim. Tanpa instal aplikasi, tanpa login. Nomor meja selalu terlihat, dan status pesanan berubah sendiri saat dapur bekerja.</p>
+          <div class="target"><b>4 langkah</b><small>scan, pilih, keranjang, kirim</small></div>
+        </div>
+        <div class="media-ganda">
+          <div class="bingkai-hp"><img src="assets/tamu-menu.webp" srcset="assets/tamu-menu-360.webp 360w, assets/tamu-menu.webp 720w" sizes="(max-width: 860px) 45vw, 270px" width="720" height="1466" loading="lazy" decoding="async" alt="Menu meja Q1 di HP tamu: kategori Kopi, Makanan, Snack, dengan harga per produk."></div>
+          <div class="bingkai-hp"><img src="assets/tamu-keranjang.webp" srcset="assets/tamu-keranjang-360.webp 360w, assets/tamu-keranjang.webp 720w" sizes="(max-width: 860px) 45vw, 270px" width="720" height="1466" loading="lazy" decoding="async" alt="Keranjang tamu berisi Teh Tarik dan Kopi Tubruk dengan tombol Kirim pesanan."></div>
+        </div>
+      </article>
+
+      <article class="peran" aria-labelledby="peran-dapur">
+        <div class="peran-teks">
+          <span class="nomor" aria-hidden="true">02</span>
+          <h3 class="judul-papan" id="peran-dapur">Dapur</h3>
+          <p>Tiket urut waktu masuk, dibaca dari jarak satu meter. Ketuk item untuk menandai dimasak, ketuk tiket untuk siap. Umur tiket berubah amber di 10 menit dan merah di 20 menit.</p>
+          <div class="target"><b>≤ 5 detik</b><small>dari order dikonfirmasi sampai tiket tercetak di printer dapur (target rilis 1.0)</small></div>
+        </div>
+        <div class="bingkai-tablet"><img src="assets/dapur.webp" srcset="assets/dapur-800.webp 800w, assets/dapur.webp 1600w" sizes="(max-width: 860px) calc(100vw - 32px), 640px" width="1600" height="1000" loading="lazy" decoding="async" alt="Papan dapur dengan tiket B1 berstatus Dimasak dan tiket A1, A3, TA-035, Q1 berstatus Antre."></div>
+      </article>
+
+      <article class="peran" aria-labelledby="peran-kasir">
+        <div class="peran-teks">
+          <span class="nomor" aria-hidden="true">03</span>
+          <h3 class="judul-papan" id="peran-kasir">Kasir</h3>
+          <p>Produk dan keranjang di satu layar tablet. Diskon di atas batas minta PIN admin, produk habis tetap tampil supaya kasir bisa menjawab tamu. Kasir dibuka dan ditutup per shift, selisih kas langsung terlihat.</p>
+          <div class="target"><b>≤ 6 ketukan</b><small>untuk order takeaway tunai, dari layar utama sampai selesai (target rilis 1.0)</small></div>
+        </div>
+        <div class="media-tumpuk">
+          <div class="bingkai-tablet"><img src="assets/kasir.webp" srcset="assets/kasir-800.webp 800w, assets/kasir.webp 1600w" sizes="(max-width: 860px) calc(100vw - 32px), 640px" width="1600" height="1000" loading="lazy" decoding="async" alt="Layar kasir: grid produk di kiri, keranjang takeaway berisi Kopi Tubruk, Mie Ayam, Kentang Goreng dengan total Rp 88.800 di kanan."></div>
+          <div class="bingkai-tablet"><img src="assets/meja.webp" srcset="assets/meja-800.webp 800w, assets/meja.webp 1600w" sizes="(max-width: 860px) 54vw, 370px" width="1600" height="1000" loading="lazy" decoding="async" alt="Peta meja: A1, A3, dan B1 terisi, Q1 dan Q3 kosong, sisanya belum dibuka."></div>
+        </div>
+      </article>
+
+      <article class="peran" aria-labelledby="peran-pemilik">
+        <div class="peran-teks">
+          <span class="nomor" aria-hidden="true">04</span>
+          <h3 class="judul-papan" id="peran-pemilik">Pemilik</h3>
+          <p>Penjualan, pendapatan, produk terlaris, dan pajak terhitung dari order yang sudah lunas, tanpa merangkum spreadsheet. Unduh CSV atau XLSX untuk periode mana pun.</p>
+          <div class="target"><b>0 jam</b><small>untuk merekap laporan harian secara manual (target rilis 1.0)</small></div>
+        </div>
+        <div class="bingkai-tablet"><img src="assets/laporan.webp" srcset="assets/laporan-800.webp 800w, assets/laporan.webp 1600w" sizes="(max-width: 860px) calc(100vw - 32px), 640px" width="1600" height="1000" loading="lazy" decoding="async" alt="Laporan penjualan hari ini: total, jumlah order, rata-rata per order, grafik jam paling ramai, dan kategori paling laku."></div>
+      </article>
+      <p class="catatan-media">Semua tangkapan layar diambil dari aplikasi yang sama, dengan menu dan angka contoh.</p>
+    </div>
+  </section>
+
+  <section class="papan video" id="video" aria-labelledby="judul-video">
+    <div class="wadah">
+      <h2 class="judul-papan" id="judul-video">Lihat satu order berjalan.</h2>
+      <video controls preload="none" playsinline poster="assets/poster-video.webp" width="1920" height="1080" aria-describedby="ket-video">
+        <source src="assets/alur-order.mp4" type="video/mp4">
+      </video>
+      <p class="redup" id="ket-video">Animasi 35 detik tanpa suara: kasir, pesanan dari meja, dapur, QRIS, dan laporan. Pembayaran QRIS di video adalah alur yang direncanakan; integrasinya menyusul setelah payment gateway dipilih.</p>
+    </div>
+  </section>
+
+  <section class="fitur" id="fitur" aria-labelledby="judul-fitur">
+    <div class="wadah">
+      <h2 class="judul-papan" id="judul-fitur">Yang ada di rilis 1.0.</h2>
+      <p>Empat belas fitur aplikasi POS restoran untuk satu outlet. Tabel ini juga menulis yang belum ada, supaya Anda tahu persis apa yang dibeli.</p>
+      <div class="tabel-gulir" role="region" aria-labelledby="judul-fitur" tabindex="0">
+        <table>
+          <caption>Fitur rilis 1.0</caption>
+          <thead><tr><th scope="col">Kode</th><th scope="col">Fitur</th><th scope="col">Yang dikerjakan</th><th scope="col">Status</th></tr></thead>
+          <tbody class="muncul" id="baris-fitur">
+            <tr><th scope="row">F1</th><td>Kasir</td><td class="ket">Order takeaway dan dine in, varian, catatan, diskon, tahan order, bayar tunai atau lainnya.</td><td><span class="badge siap">Siap</span></td></tr>
+            <tr><th scope="row">F2</th><td>Produk &amp; kategori</td><td class="ket">Harga, varian wajib dan opsional, foto, tanda habis atau tersedia.</td><td><span class="badge siap">Siap</span></td></tr>
+            <tr><th scope="row">F3</th><td>Pelanggan</td><td class="ket">Data pelanggan, riwayat belanja, cari dari layar kasir.</td><td><span class="badge siap">Siap</span></td></tr>
+            <tr><th scope="row">F4</th><td>Order aktif</td><td class="ket">Daftar dine in dan takeaway, status per item, pindah meja, ronde tambahan.</td><td><span class="badge siap">Siap</span></td></tr>
+            <tr><th scope="row">F5</th><td>Pesan dari meja</td><td class="ket">QR per meja, menu di HP tamu, status pesanan berubah sendiri.</td><td><span class="badge siap">Siap</span></td></tr>
+            <tr><th scope="row">F6</th><td>Cetak thermal otomatis</td><td class="ket">Struk di kasir dan tiket di dapur lewat agen cetak; printer mati tidak menggagalkan order.</td><td><span class="badge siap">Siap</span></td></tr>
+            <tr><th scope="row">F7</th><td>History</td><td class="ket">Semua order lampau, saring tanggal, status, dan meja, cetak ulang struk.</td><td><span class="badge siap">Siap</span></td></tr>
+            <tr><th scope="row">F8</th><td>Meja &amp; QR</td><td class="ket">Buka dan tutup meja, lembar QR PDF, buat ulang token QR.</td><td><span class="badge siap">Siap</span></td></tr>
+            <tr><th scope="row">F9</th><td>Laporan penjualan</td><td class="ket">Jumlah order, item terjual, per jam dan per kategori.</td><td><span class="badge siap">Siap</span></td></tr>
+            <tr><th scope="row">F10</th><td>Laporan pendapatan</td><td class="ket">Bruto, diskon, pajak, netto, per metode bayar.</td><td><span class="badge siap">Siap</span></td></tr>
+            <tr><th scope="row">F11</th><td>Produk terlaris</td><td class="ket">Peringkat produk per periode berdasarkan jumlah dan nilai.</td><td><span class="badge siap">Siap</span></td></tr>
+            <tr><th scope="row">F12</th><td>Laporan pajak</td><td class="ket">Nama dan tarif pajak diatur sendiri (PPN, PBJT, atau 0%), rekap per periode.</td><td><span class="badge siap">Siap</span></td></tr>
+            <tr><th scope="row">F13</th><td>QRIS</td><td class="ket">QR dinamis per order, lunas otomatis lewat webhook.</td><td><span class="badge menyusul">Menunggu gateway</span></td></tr>
+            <tr><th scope="row">F14</th><td>Buka &amp; tutup kasir</td><td class="ket">Modal awal, hitung kas fisik, selisih, rekap tercetak per shift.</td><td><span class="badge siap">Siap</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="belum">
+        <h3 class="judul-papan">Belum ada di 1.0</h3>
+        <ul class="muncul">
+          <li>Banyak outlet dan transfer stok</li>
+          <li>Stok bahan baku per resep</li>
+          <li>Poin, voucher, dan promo otomatis</li>
+          <li>GoFood, GrabFood, ShopeeFood</li>
+          <li>Integrasi software akuntansi</li>
+          <li>Aplikasi HP native</li>
+          <li>Mesin EDC terintegrasi</li>
+          <li>Mode offline penuh</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="kebutuhan" id="kebutuhan" aria-labelledby="judul-kebutuhan">
+    <div class="wadah">
+      <h2 class="judul-papan" id="judul-kebutuhan">Yang perlu ada di outlet.</h2>
+      <dl class="muncul">
+        <div><dt>Tablet kasir</dt><dd>Tablet 10 inci lanskap. PC atau laptop bisa jadi cadangan.</dd></div>
+        <div><dt>Layar dapur</dt><dd>Tablet atau monitor di dapur atau bar, lewat browser.</dd></div>
+        <div><dt>Dua printer thermal</dt><dd>58 atau 80 mm, ESC/POS, di jaringan lokal: satu di kasir, satu di dapur.</dd></div>
+        <div><dt>Internet stabil</dt><dd>Router cadangan 4G disarankan; keranjang kasir tetap tersimpan saat koneksi putus.</dd></div>
+        <div><dt>HP tamu</dt><dd>Cukup kamera dan browser. Tidak ada aplikasi yang perlu diunduh.</dd></div>
+      </dl>
+      <p class="batas">Dirancang untuk satu outlet dengan sampai 50 meja, 500 produk, dan 1.000 order per hari. Di atas itu, kami uji beban dulu sebelum dipakai.</p>
+    </div>
+  </section>
+
+  <section class="tanya" id="tanya" aria-labelledby="judul-tanya">
+    <div class="wadah">
+      <h2 class="judul-papan" id="judul-tanya">Yang sering ditanyakan.</h2>
+      <div class="daftar-tanya">
+        <details class="tanya-butir">
+          <summary>Apakah tamu perlu mengunduh aplikasi?</summary>
+          <div><p>Tidak. Tamu memindai QR di meja lalu memesan lewat browser HP, tanpa login. Nama boleh diisi, nomor HP tidak wajib. Pesanan masuk ke meja yang dipindai dan statusnya berubah sendiri di HP tamu.</p></div>
+        </details>
+        <details class="tanya-butir">
+          <summary>Printer apa yang bisa dipakai?</summary>
+          <div><p>Printer thermal 58 atau 80 mm yang mendukung ESC/POS dan terhubung ke jaringan lokal outlet: satu di kasir untuk struk, satu di dapur untuk tiket. Kalau printer mati, order tetap tersimpan dan cetakan masuk antrean sampai printer kembali menyala.</p></div>
+        </details>
+        <details class="tanya-butir">
+          <summary>Bagaimana kalau internet di outlet putus?</summary>
+          <div><p>Rilis 1.0 butuh internet yang stabil; mode offline penuh belum ada. Keranjang kasir tetap tersimpan di perangkat selama koneksi putus, dan router cadangan 4G disarankan.</p></div>
+        </details>
+        <details class="tanya-butir">
+          <summary>Pajaknya PPN atau PBJT?</summary>
+          <div><p>Anda yang mengatur di Pengaturan: nama dan tarif pajak (misalnya PPN 11%, PBJT 10%, atau 0%), harga menu sudah atau belum termasuk pajak, dan produk mana yang tidak kena pajak. Laporan pajak mengikuti pengaturan itu. Kebenaran tarifnya tetap mengikuti ketentuan daerah dan konsultan pajak Anda.</p></div>
+        </details>
+        <details class="tanya-butir">
+          <summary>Apakah sudah bisa menerima QRIS?</summary>
+          <div><p>Belum. QRIS dinamis per order dengan konfirmasi lunas otomatis dikerjakan setelah payment gateway dipilih. Sementara itu kasir menerima tunai dan pembayaran lain seperti EDC atau transfer yang dicatat dengan nomor referensi.</p></div>
+        </details>
+        <details class="tanya-butir">
+          <summary>Apakah bisa dipakai untuk beberapa cabang?</summary>
+          <div><p>Belum. Rilis 1.0 dibuat untuk satu outlet dengan sampai 50 meja, 500 produk, dan 1.000 order per hari.</p></div>
+        </details>
+        <details class="tanya-butir">
+          <summary>Bisakah akses staf dibatasi?</summary>
+          <div><p>Bisa. Ada peran admin, kasir, dan dapur dengan menu yang berbeda. Kasir tidak bisa mengubah harga, diskon di atas batas yang Anda tentukan meminta PIN admin, dan pembatalan order yang sudah lunas hanya bisa dilakukan admin dengan alasan yang tercatat.</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="papan demo" id="demo" aria-labelledby="judul-demo">
+    <div class="wadah">
+      <h2 class="judul-papan" id="judul-demo">Coba dengan menu Anda sendiri.</h2>
+      <p class="redup">Kirim daftar menu dan jumlah meja. Demo memakai aplikasi yang sama dengan tangkapan layar di atas, di tablet dan HP Anda.</p>
+      <a class="tombol" id="tombol-demo" href="#demo" data-wa="{{WA_DEMO}}" data-pesan="Halo, saya ingin jadwalkan demo POS Restoran untuk outlet saya.">Jadwalkan demo lewat WhatsApp</a>
+      <p class="isian-kosong redup" id="isian-kosong" hidden>Nomor WhatsApp demo belum diisi.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="kaki">
+  <div class="wadah">
+    <span>POS Restoran, dibuat oleh Kemitraan SMKarier.</span>
+    <span>Laravel, Inertia + Vue, Reverb.</span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  document.documentElement.classList.add('js');
+  const kurangiGerak = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Kontak demo: isi data-wa dengan nomor berformat 62xxxxxxxxxx. Selama kosong, tombol dinonaktifkan dengan keterangan.
+  const tombolDemo = document.getElementById('tombol-demo');
+  const nomor = tombolDemo.dataset.wa.trim();
+  if (nomor) {
+    tombolDemo.href = `https://wa.me/${nomor}?text=${encodeURIComponent(tombolDemo.dataset.pesan)}`;
+    tombolDemo.rel = 'noopener';
+  } else {
+    tombolDemo.setAttribute('aria-disabled', 'true');
+    tombolDemo.removeAttribute('href');
+    tombolDemo.setAttribute('aria-describedby', 'isian-kosong');
+    document.getElementById('isian-kosong').hidden = false;
+  }
+
+  // Garis bawah kepala muncul begitu halaman digulir.
+  const kepala = document.getElementById('kepala');
+  const cekKepala = () => kepala.classList.toggle('menempel', scrollY > 8);
+  addEventListener('scroll', cekKepala, { passive: true });
+  requestAnimationFrame(cekKepala);
+
+  // Gerak tanda tangan: tiket DI-004 berjalan dari HP tamu ke tiketnya di papan dapur, sekali.
+  const panggung = document.getElementById('panggung');
+  const hp = document.getElementById('layar-hp');
+  const dapur = document.getElementById('layar-dapur');
+  const garis = document.getElementById('jalur-garis');
+  const chip = document.getElementById('chip');
+  const sorot = document.getElementById('sorot-tiket');
+  let sudahJalan = false;
+
+  const susunJalur = () => {
+    const p = panggung.getBoundingClientRect();
+    const h = hp.getBoundingClientRect();
+    const d = dapur.getBoundingClientRect();
+    const awal = { x: h.right - p.left - h.width * 0.12, y: h.top - p.top + h.height * 0.2 };
+    const akhir = { x: d.left - p.left + d.width * 0.367, y: d.top - p.top + d.height * 0.565 };
+    const lengkung = Math.min(140, Math.abs(akhir.x - awal.x) * 0.5);
+    garis.setAttribute('d', `M ${awal.x} ${awal.y} C ${awal.x + lengkung} ${awal.y - lengkung}, ${akhir.x - lengkung} ${akhir.y - lengkung * 1.4}, ${akhir.x} ${akhir.y}`);
+    return garis.getTotalLength();
+  };
+
+  const letakkanChip = (panjang, t) => {
+    const titik = garis.getPointAtLength(panjang * t);
+    // Hanya transform yang ditulis tiap frame, supaya animasi tidak memicu layout ulang.
+    chip.style.transform = `translate(${titik.x}px, ${titik.y}px) translate(-50%, -50%)`;
+  };
+
+  const keadaanAkhir = () => {
+    const panjang = susunJalur();
+    garis.style.strokeDashoffset = '0';
+    letakkanChip(panjang, 1);
+    chip.style.opacity = '1';
+    sorot.style.opacity = '1';
+  };
+
+  const jalankan = () => {
+    if (sudahJalan) return;
+    sudahJalan = true;
+    if (kurangiGerak) { keadaanAkhir(); return; }
+
+    const panjang = susunJalur();
+    const durasi = 1700;
+    const mulai = performance.now() + 150;
+    const keluarLambat = (t) => 1 - Math.pow(1 - t, 3);
+    chip.style.transition = 'opacity .25s ease';
+    const langkah = (kini) => {
+      const t = Math.min(1, Math.max(0, (kini - mulai) / durasi));
+      const e = keluarLambat(t);
+      garis.style.strokeDasharray = `${panjang * e} ${panjang}`;
+      letakkanChip(panjang, e);
+      if (kini >= mulai) chip.style.opacity = '1';
+      if (t < 1) { requestAnimationFrame(langkah); return; }
+      garis.style.strokeDasharray = '';
+      sorot.style.opacity = '1';
+    };
+    requestAnimationFrame(langkah);
+  };
+
+  // Mulai begitu gambar dapur (elemen LCP) siap; posisi diukur di frame berikutnya agar tidak memaksa layout.
+  const gambarDapur = dapur.querySelector('img');
+  (gambarDapur.complete ? Promise.resolve() : gambarDapur.decode().catch(() => {}))
+    .then(() => requestAnimationFrame(jalankan));
+  addEventListener('resize', () => { if (sudahJalan) keadaanAkhir(); });
+
+  // Pemunculan ringan: coretan masalah dan daftar, sekali saat masuk layar.
+  const pengamat = new IntersectionObserver((entri) => {
+    for (const e of entri) {
+      if (!e.isIntersecting) continue;
+      pengamat.unobserve(e.target);
+      if (e.target.id === 'daftar-masalah') {
+        [...e.target.children].forEach((li, i) => setTimeout(() => li.classList.add('dicoret'), kurangiGerak ? 0 : 300 + i * 260));
+      } else {
+        [...e.target.children].forEach((anak, i) => { anak.style.transitionDelay = `${Math.min(i, 12) * 50}ms`; });
+        e.target.classList.add('tampak');
+      }
+    }
+  }, { threshold: 0, rootMargin: '0px 0px -12% 0px' });
+  document.querySelectorAll('.muncul, #daftar-masalah').forEach((el) => pengamat.observe(el));
+
+  // Gulir roda diperhalus untuk layar lebar dengan mouse; sentuh, keyboard, dan scrollbar tetap asli.
+  if (!kurangiGerak && matchMedia('(pointer: fine)').matches) {
+    let sasaran = scrollY;
+    let kini = scrollY;
+    let berjalan = false;
+    const batas = () => document.documentElement.scrollHeight - innerHeight;
+    const putar = () => {
+      kini += (sasaran - kini) * 0.09;
+      if (Math.abs(sasaran - kini) < 0.5) { kini = sasaran; berjalan = false; }
+      scrollTo(0, kini);
+      if (berjalan) requestAnimationFrame(putar);
+    };
+    const mulaiPutar = () => { if (!berjalan) { berjalan = true; requestAnimationFrame(putar); } };
+    addEventListener('wheel', (e) => {
+      if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      const kali = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1;
+      sasaran = Math.max(0, Math.min(batas(), sasaran + e.deltaY * kali));
+      mulaiPutar();
+    }, { passive: false });
+    addEventListener('scroll', () => { if (!berjalan) { sasaran = kini = scrollY; } }, { passive: true });
+    document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
+      const id = a.getAttribute('href').slice(1);
+      const tujuan = id && document.getElementById(id);
+      if (!tujuan) return;
+      e.preventDefault();
+      sasaran = Math.max(0, Math.min(batas(), tujuan.getBoundingClientRect().top + scrollY - kepala.offsetHeight));
+      mulaiPutar();
+      tujuan.setAttribute('tabindex', '-1');
+      tujuan.focus({ preventScroll: true });
+      history.replaceState(null, '', `#${id}`);
+    }));
+  }
+})();
+</script>
+</body>
+</html>
